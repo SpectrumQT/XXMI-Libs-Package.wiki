@@ -1,5 +1,3 @@
-# Bad Modding Practices
-
 This page describes practices modders should **never** use if they care about user experience, compatibility, and performance.
 
 ---
@@ -30,7 +28,7 @@ This is a hidden performance trap when used incorrectly.
 
 By design, the `CheckTextureOverride` command asks the DLL to compute a hash for the resource in a given slot, compare it against *every* `[TextureOverride]` section from all ini files and then execute commands from ones with matching `hash`.
 
-Running this command for **every shader call** (for example, from a `[ShaderRegex]` section without a specific pattern) is extremely expensive. Running it for multiple slots is even worse.
+Running this command for **every shader call** (for example, from a `[ShaderRegex]` section without an accompanying `[ShaderRegex.Pattern]`) is extremely expensive. Running it for multiple slots is even worse.
 
 Consider this worst-case example:
 
@@ -55,8 +53,6 @@ For modern games with complex shaders and many draw calls, Model Importers limit
 
 These global triggers act as **entry points**, strictly limiting how many additional `CheckTextureOverride` calls are made later.
 
----
-
 ### Old approach (“GIMI style”)
 
 ```ini
@@ -71,8 +67,6 @@ CheckTextureOverride = vb2
 CheckTextureOverride = vb3
 CheckTextureOverride = ib
 ```
-
----
 
 ### Preferred approach
 
@@ -93,8 +87,6 @@ CheckTextureOverride = vb1
 CheckTextureOverride = vb2
 CheckTextureOverride = vb3
 ```
-
----
 
 Once again, this is the responsibility of the Model Importer.
 
