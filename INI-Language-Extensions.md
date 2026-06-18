@@ -4,7 +4,7 @@
 
 # Operators
 
-> For Bitwise & Bitshift operators precedence is the same as for C++.
+> For Bitwise & Bitshift operators precedence is the same as in C++.
 
 ## Bitwise  Operators
 1. **NOT** `~`
