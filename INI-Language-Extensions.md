@@ -38,7 +38,7 @@ $pool_resource_id_static = @PoolFoo[0]
 $pool_resource_id_dynamic = @PoolFoo[$index]
 ```
 
-See <a href="#identity-operator">**Resource Pools → Identity Operator (`@`)**</a> for details.
+See <a href="#identity-operator-">**Resource Pools → Identity Operator (`@`)**</a> for details.
 
 > Produces a 24-bit integer value derived from the underlying resource pointer and safely representable in float32.
 
@@ -47,15 +47,19 @@ See <a href="#identity-operator">**Resource Pools → Identity Operator (`@`)**<
 Operator `#` provides additional metadata for pools.
 
 **Pool Resource Index**
+
 ```ini
 $fifo_pool_resource_index_static = #PoolFooFIFO[123.456]
 $fifo_pool_resource_index_dynamic = #PoolFooFIFO[$resource_uid]
 ```
+
 **Pool Size**
+
 ```ini
 $pool_size = #PoolFoo
 ```
-See <a href="#index-operator">**Resource Pools → Index Operator (`@`)**</a> for details.
+
+See <a href="#index-operator-">**Resource Pools → Index Operator (`@`)**</a> for details.
 
 ---
 
