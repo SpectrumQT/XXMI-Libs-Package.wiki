@@ -1,3 +1,4 @@
+
 **XXMI DLL** script language additions (on top of **3dmigoto** base version).
 
 ---
@@ -63,6 +64,46 @@ See <a href="#index-operator-">**Resource Pools → Index Operator (`@`)**</a> f
 
 ---
 
+# Resource Attribute Getters
+
+1. **Size** - Returns resource size in bytes.
+```ini
+$size = ResourceFoo->Size
+```
+2. **Stride** - Returns resource stride in bytes.
+```ini
+$stride = ResourceFoo->Stride
+```
+3. **SourceStride** - Returns stride of resource that was copied into ResourceFoo. Slots are **not** supported (e.g. `vb0`).
+```ini
+[ResourceBar]
+type = Buffer
+stride = 42
+filename = Bar.buf
+
+[PoolFoo]
+pool_size = 2
+type = Buffer
+format = R32_FLOAT
+
+PoolFoo[0] = copy ResourceBar
+
+$bar_stride = PoolFoo[0]->SourceStride ; 42
+$foo_stride = PoolFoo[0]->Stride       ; 4
+```
+
+> Using `->` on custom resources (e.g `ResourceFoo->Size`) is almost CPU cost free (~1ns), while slots (e.g. `vb0->Size`) perform slightly slower (~10-100ns).
+
+## Error Codes
+
+Getters return specific values when data retrieval fails:
+
+```c++
+UNKNOWN             = -1.0f; // All data sources returned `0` (getters are looking for mutiple semantically similar properties)
+RESOURCE_NOT_FOUND  = -2.0f; // No buffer is found for target
+NOT_A_BUFFER        = -3.0f; // Target is not a D3D11_RESOURCE_DIMENSION_BUFFER
+```
+
 # Resource Pool Section
 
 A **Resource Pool** is a collection of resources that share the same configuration and can be accessed through an index or UID.
@@ -91,7 +132,7 @@ stride = 4
 
 When a pool is parsed:
 
-1. A hidden template resource is created internally.
+1. A hidden template custom resource is created internally.
 2. The template stores all resource parameters and optional initial data.
 3. Individual pool resources are instantiated from this template on demand.
 
@@ -104,21 +145,15 @@ type = Buffer
 data = "Hello World!"
 ```
 
-creates an internal template:
-
-```text
-PoolFoo_Template
-```
-
 Every resource created within the pool inherits the template configuration and initial data.
 
 ---
 
 # Pool Access
 
-Pool resources can be accessed using either static or dynamic indexing.
+Pool resources can be accessed using either static or dynamic indexing and used anywhere a custom resource is accepted.
 
-## Static Indexing
+## Static Access
 
 The pool resource is resolved during INI parsing.
 
@@ -126,7 +161,9 @@ The pool resource is resolved during INI parsing.
 PoolFoo[0] = ref ResourceText
 ```
 
-## Dynamic Indexing
+Statically accessed resources are being instantiated at parsing time (data structs, not D3D buffer COM objects).
+
+## Dynamic Access
 
 The pool resource is resolved at runtime.
 
@@ -135,39 +172,9 @@ local $index = 0
 PoolFoo[$index] = ref ResourceText
 ```
 
-Dynamic indexing can be used anywhere a pool resource reference is accepted.
+Dynamically accessed resources are being instantiated at runtime. That's where D3D buffer instantiation also happens.
 
----
-
-## Lazy Initialization
-
-Pool resources are created only when first accessed.
-
-For example:
-
-```ini
-PoolFoo[0]
-```
-
-causes the first pool resource to be instantiated:
-
-```text
-PoolFoo_0
-```
-
-Likewise:
-
-```ini
-PoolFoo[1]
-```
-
-creates:
-
-```text
-PoolFoo_1
-```
-
-Unused pool entries consume no resource allocations.
+> Unused pool entries consume no custom resource allocations.
 
 ---
 
@@ -239,7 +246,7 @@ For example, we want to keep results of shapekeys calculations for certain objec
 [Constants]
 global $frame = 0
 
-[PoolComputeHistory]
+[PoolHistory]
 pool_size = 2
 max_copies_per_frame = 1
 
@@ -263,7 +270,7 @@ Frame 1 -> PoolHistory[1]
 Frame 2 -> PoolHistory[0]
 Frame 3 -> PoolHistory[1]
 ```
-and we'll be able to use `PoolHistory[0]` and `PoolHistory[1]` as inputs for some custom Compute Shader. For example, to calculate movement vectors of each vertex.
+and `PoolHistory[0]` and `PoolHistory[1]` will become available to use as inputs for some custom Compute Shader. For example, to calculate movement vectors of each vertex.
 
 ---
 
