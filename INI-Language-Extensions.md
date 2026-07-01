@@ -17,6 +17,32 @@
 1. **Left Shift** `<<`
 2. **Right Shift** `>>`
 
+### Usage Example
+
+In particular, it enables the efficient way to handle flags, which allow to store up to 24 distinct `1` or `0` states in a single INI variable:
+
+```ini
+; ID of current flag (from 0 to23)
+local $flag_id = 0
+
+; Flags storage
+local $flags = 0
+
+; Bitwise mask for the calculations below
+local $flag = 1 << $flag_id
+
+; Check if $flag_id has `0` state in $flags
+if (($flags & $flag) == 0)
+    ; Store `1` state for $flag_id in $flags
+    $flags = $flags | $flag
+endif
+
+; Check if $flag_id has `1` state in $flags
+if (($flags & $flag) != 0)
+    ; Store `0` state for $flag_id in $flags
+    $flags = $flags & ~$flag
+endif
+
 ## Identity Operator
 
 Operator `@` returns a resource identity value.
