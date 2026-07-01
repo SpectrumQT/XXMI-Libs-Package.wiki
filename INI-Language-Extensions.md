@@ -42,6 +42,7 @@ if (($flags & $flag) != 0)
     ; Store `0` state for $flag_id in $flags
     $flags = $flags & ~$flag
 endif
+```
 
 ## Identity Operator
 
